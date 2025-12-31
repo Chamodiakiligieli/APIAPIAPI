@@ -1,0 +1,90 @@
+cat > ~/locations.json << 'EOF'
+{
+  "+94712242247": {"coords": "6.9667444,79.9865030", "name": "Target Alpha"},
+  "+94758774449": {"coords": "6.9777397,79.9705526", "name": "Target Bravo"},
+  "+94710698456": {"coords": "6.9656565,79.9880483", "name": "Target Charlie"},
+  "+94774769020": {"coords": "6.981763,79.941120", "name": "Field Unit 1"},
+  "+94773777531": {"coords": "6.981763,79.941120", "name": "Field Unit 2"},
+  "+94763240559": {"coords": "6.979184,79.909981", "name": "Field Unit 3"},
+  "+94722774700": {"coords": "6.968305,79.983300", "name": "Special Asset"},
+  "+94777901025": {"coords": "7.4863,80.3623", "name": "Remote Station"}
+}
+EOF
+........................
+cat > ~/tracker.py << 'EOF'
+import subprocess
+import sys
+import os
+import json
+import time
+
+# Colors for Professional Look
+G = '\033[92m' # Green
+Y = '\033[93m' # Yellow
+R = '\033[91m' # Red
+B = '\033[94m' # Blue
+C = '\033[96m' # Cyan
+W = '\033[0m'  # White
+
+LOCATIONS_FILE = "/data/data/com.termux/files/home/locations.json"
+
+def banner():
+    os.system('clear')
+    print(f"{C}╔════════════════════════════════════════════════════════╗")
+    print(f"║{W}   🛰️  ADVANCED GEOLOCATION & TRACKING SYSTEM v2.0   {C}║")
+    print(f"╚════════════════════════════════════════════════════════╝{W}")
+
+def loading_animation():
+    animation = ["■□□□□□□□□□","■■■□□□□□□□", "■■■■■□□□□□", "■■■■■■■□□□", "■■■■■■■■■■"]
+    for i in range(len(animation)):
+        time.sleep(0.2)
+        sys.stdout.write(f"\r{Y}[+] Synchronizing with Satellites: {animation[i % len(animation)]}")
+        sys.stdout.flush()
+    print(f"\n{G}[✔] Connection Established!{W}\n")
+
+def main():
+    banner()
+    if not os.path.exists(LOCATIONS_FILE):
+        print(f"{R}[!] Critical Error: Database not found!{W}")
+        return
+
+    with open(LOCATIONS_FILE, 'r') as f:
+        locations = json.load(f)
+
+    if len(sys.argv) != 2:
+        print(f"{Y}Usage: locate <phone_number>{W}")
+        return
+
+    phone = sys.argv[1].strip().replace(" ", "")
+
+    if phone in locations:
+        loading_animation()
+        target = locations[phone]
+        url = f"https://www.google.com/maps/search/?api=1&query={target['coords']}"
+        
+        print(f"{C}--- TARGET DISCOVERED ---{W}")
+        print(f"{G}IDENTIFIER : {W}{target['name']}")
+        print(f"{G}COORDINATES: {W}{target['coords']}")
+        print(f"{G}STATUS     : {W}Active Signal")
+        print(f"{C}-------------------------{W}")
+        
+        time.sleep(1)
+        print(f"\n{Y}[*] Requesting Map Overlay...{W}")
+        subprocess.run(['termux-open-url', url])
+    else:
+        # Professional Security Alert for wrong numbers
+        time.sleep(1)
+        print(f"{R}████████████████████████████████████████████████")
+        print(f"█{W}  [!] SECURITY ALERT: UNAUTHORIZED ACCESS    {R}█")
+        print(f"█{W}  Target ID: {phone} is not in Database.  {R}█")
+        print(f"█{W}  Access Denied. Tracking Request Logged.    {R}█")
+        print(f"████████████████████████████████████████████████{W}")
+
+if __name__ == "__main__":
+    main()
+EOF
+...........
+chmod +x ~/tracker.py
+echo "alias trace='python ~/tracker.py'" >> ~/.bashrc
+source ~/.bashrc
+
